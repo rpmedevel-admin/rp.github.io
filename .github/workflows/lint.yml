@@ -24,9 +24,6 @@ jobs:
           cache: 'pip'
           cache-dependency-path: '**/pyproject.toml'
 
-      - name: Setup PowerShell
-        uses: actions/setup-powershell@v1
-
       - name: Install Node dependencies
         run: npm ci
 
@@ -36,7 +33,7 @@ jobs:
 
       - name: Install PSScriptAnalyzer
         shell: pwsh
-        run: Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -SkipPublisherCheck
+        run: Set-PSRepository -Name PSGallery -InstallationPolicy Trusted; Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -SkipPublisherCheck
 
       - name: Lint JavaScript
         run: npm run lint:js
