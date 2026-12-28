@@ -66,3 +66,22 @@ one-line versions of these rules.
   -MaxResults. Whole-disk unscoped queries return many irrelevant paths.
 - The single-process lint wrapper (scripts/lint.ps1) avoids several nested
   pwsh startups, which cost about a second each on Windows.
+
+## Machine-local settings (P2 notes, verified 2026-12-28)
+
+- CodeQL cadence: .github/workflows/codeql.yml intentionally has no push
+  trigger while the repo contains no application JavaScript/TypeScript
+  source. Direct pushes skip CodeQL; pull requests and the weekly schedule
+  still run it, and the required Analyze check stays in branch protection.
+  Restore the push trigger in the same change that adds the first real
+  JS/TS application source file (tooling config does not count).
+- Defender: no exclusion for this repo. node_modules is deleted while idle
+  and a warm-cache npm ci takes only a few seconds with Defender active.
+  Only if installs repeatedly exceed about 20 seconds, an elevated pwsh may
+  add -ExclusionPath for this repo's node_modules folder only (remove it
+  again with Remove-MpPreference when no longer needed).
+- Indexing on this Windows 11 machine: Windows Search (WSearch) is
+  Stopped/Disabled and Everything is Running/Automatic - this is the
+  intended state, Everything covers filename search. Recheck after major
+  Windows updates with Get-Service WSearch,Everything; do not re-enable
+  WSearch unless content search is explicitly wanted again.

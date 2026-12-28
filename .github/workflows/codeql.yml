@@ -1,12 +1,14 @@
 name: 'CodeQL'
 
 on:
-  push:
-    branches: [main]
+  # No push trigger while the repo has no application JS/TS code: direct pushes
+  # skip CodeQL, PRs and the weekly schedule still run it. Restore the push
+  # trigger in the same change that adds the first real JS/TS source file.
   pull_request:
     branches: [main]
   schedule:
     - cron: '0 8 * * 1'
+  workflow_dispatch:
 
 jobs:
   analyze:
