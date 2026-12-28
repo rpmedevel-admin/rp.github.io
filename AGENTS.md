@@ -51,6 +51,6 @@ pwsh -File scripts/test-search.ps1.
 ## Verification (summary)
 
 Verify in a fresh clone of the pushed commit under Temp (npm ci
---ignore-audit --no-fund, lint under pwsh and bash, smoke tests), then poll
+--no-audit --no-fund, lint under pwsh and bash, smoke tests), then poll
 the GitHub runs (lint, CodeQL, Pages) to success. Do not trust workspace
 checks when node_modules was deleted. Details: docs/runbook.md.

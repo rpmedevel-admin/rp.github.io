@@ -50,7 +50,7 @@ one-line versions of these rules.
 ## Verification checklist
 
 1. In a fresh clone of the pushed commit under Temp (never in this
-   workspace): npm ci --ignore-audit --no-fund.
+   workspace): npm ci --no-audit --no-fund.
 2. npm run lint under pwsh, and again under bash -lc 'npm run lint'.
 3. pwsh -File scripts/test-search.ps1 and a scoped real search
    (scripts/search-everything.ps1 -CountOnly -Path <clone> ...).

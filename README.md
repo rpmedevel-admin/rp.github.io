@@ -4,7 +4,7 @@ Moja spletna stran.
 
 ## Setup
 
-Install dependencies: npm ci --ignore-audit --no-fund
+Install dependencies: npm ci --no-audit --no-fund
 
 ## Shell
 
