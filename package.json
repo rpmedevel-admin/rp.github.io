@@ -9,9 +9,9 @@
   "scripts": {
     "prepare": "husky",
     "lint": "npm run lint:js && npm run lint:ts && npm run lint:py && npm run lint:ps && npm run lint:format",
-    "lint:js": "pwsh -NoProfile -Command \"$files = Get-ChildItem -Recurse -Include *.js,*.mjs,*.cjs -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch 'node_modules' -and $_.Name -ne 'eslint.config.mjs' -and $_.FullName -notmatch '[\\\\/](izbor|\\.izbor)[\\\\/]' }; if ($files) { npx eslint . --ext .js --ext .mjs --ext .cjs --no-error-on-unmatched-pattern }\"",
-    "lint:ts": "pwsh -NoProfile -Command \"$ts = Get-ChildItem -Recurse -Filter *.ts -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch 'node_modules' }; if ($ts) { npx tsc --noEmit }; npx eslint . --ext .ts --no-error-on-unmatched-pattern\"",
-    "lint:py": "python -m ruff check . --exclude node_modules && pwsh -NoProfile -Command \"$py = Get-ChildItem -Recurse -Filter *.py -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notmatch 'node_modules' }; if ($py) { python -m mypy . }\"",
+    "lint:js": "pwsh -NoProfile -File scripts/lint-guards.ps1 -Check js",
+    "lint:ts": "pwsh -NoProfile -File scripts/lint-guards.ps1 -Check ts",
+    "lint:py": "python -m ruff check . --exclude node_modules && pwsh -NoProfile -File scripts/lint-guards.ps1 -Check py",
     "lint:ps": "pwsh -Command \"Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 -Severity Error\"",
     "lint:format": "prettier --check ."
   },
