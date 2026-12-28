@@ -20,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: ['javascript', 'python']
+        # Add 'python' when Python source code exists in the repo (CodeQL fails on empty extractions).
+        language: ['javascript']
 
     steps:
       - name: Checkout repository
