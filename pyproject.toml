@@ -1,5 +1,6 @@
 [tool.ruff]
 line-length = 100
+extend-exclude = ["izbor", ".izbor"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "Q", "S", "UP"]
@@ -15,4 +16,4 @@ strict = true
 warn_return_any = true
 warn_unused_ignores = true
 disallow_untyped_defs = true
-exclude = "node_modules|dist|build"
+exclude = "node_modules|dist|build|(^|/)izbor(/|$)|(^|/)\\.izbor(/|$)"

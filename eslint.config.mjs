@@ -19,6 +19,14 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ['node_modules/', 'package-lock.json', 'dist/', 'build/', 'eslint.config.mjs'],
+    ignores: [
+      'node_modules/',
+      'package-lock.json',
+      'dist/',
+      'build/',
+      'eslint.config.mjs',
+      'izbor/',
+      '.izbor/',
+    ],
   }
 );

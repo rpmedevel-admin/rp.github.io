@@ -17,6 +17,8 @@
 #   4 invalid query/option, 7 IPC error (retried once), 8 Everything not running
 #   or wrong session, other codes are passed through from es.exe.
 # - Results under this repo's izbor/ and .izbor/ folders are always filtered out.
+# - Capture $LASTEXITCODE immediately after a native executable: piping its
+#   output through cmdlets (for example Select-Object) clears $LASTEXITCODE.
 # - Newly created files may lag Everything indexing; retry the search once.
 [CmdletBinding()]
 param(
@@ -30,7 +32,10 @@ param(
 
     [string]$Sort,
 
-    [switch]$Json
+    [switch]$Json,
+
+    # Optional explicit path to es.exe (or a test double); defaults to es.exe on PATH.
+    [string]$EsPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -68,12 +73,21 @@ if (($Query -join ' ').Length -gt 4000) {
     Exit-WithError -Message 'Query is too long (maximum 4000 characters).' -Code 4
 }
 
-$esCommand = Get-Command es.exe -ErrorAction SilentlyContinue
-if (-not $esCommand) {
-    Exit-WithError -Message 'es.exe not found on PATH. Install voidtools ES (es.exe) and ensure Everything 1.5 is running in this session.' -Code 2
+if ($EsPath) {
+    if (-not (Test-Path -LiteralPath $EsPath -PathType Leaf)) {
+        Exit-WithError -Message "es.exe not found at '$EsPath'." -Code 2
+    }
+    $esExe = (Resolve-Path -LiteralPath $EsPath).Path
+}
+else {
+    $esCommand = Get-Command es.exe -ErrorAction SilentlyContinue
+    if (-not $esCommand) {
+        Exit-WithError -Message 'es.exe not found on PATH. Install voidtools ES (es.exe) and ensure Everything 1.5 is running in this session.' -Code 2
+    }
+    $esExe = $esCommand.Source
 }
 
-$everythingVersionOutput = & $esCommand.Source -get-everything-version 2>$null
+$everythingVersionOutput = & $esExe -get-everything-version 2>$null
 $everythingVersionCode = $LASTEXITCODE
 $everythingVersion = @($everythingVersionOutput | Select-Object -First 1)
 if ($everythingVersionCode -ne 0 -or [string]::IsNullOrWhiteSpace([string]$everythingVersion)) {
@@ -105,7 +119,7 @@ foreach ($term in $Query) {
 $output = @()
 $code = 0
 for ($attempt = 0; $attempt -lt 2; $attempt++) {
-    $output = @(& $esCommand.Source @esArgs 2>$null)
+    $output = @(& $esExe @esArgs 2>$null)
     $code = $LASTEXITCODE
     if ($code -ne 7) {
         break

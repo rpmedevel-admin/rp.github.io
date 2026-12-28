@@ -29,4 +29,5 @@ Pre-commit: .husky/pre-commit runs lint-staged before every commit.
 pwsh -File scripts/search-everything.ps1 <query terms> [-Path <scope>] [-MaxResults <n>] [-Sort <sort>] [-Json]
 
 Requires Everything 1.5 running in the same Windows session, with es.exe on PATH.
+Smoke tests without a running Everything instance: pwsh -File scripts/test-search.ps1
 This repository serves as a GitHub Pages site built from the root of main.

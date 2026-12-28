@@ -49,3 +49,40 @@ Pre-commit: .husky/pre-commit runs lint-staged (prettier + eslint + ruff on chan
 - Everything 1.5 must be running in the same Windows session (es.exe on PATH).
 - New files may lag indexing; retry the search once.
 - Results inside this repo's izbor/ and .izbor/ folders are filtered out by the script.
+- Smoke tests (no Everything needed, fake es.exe): pwsh -File scripts/test-search.ps1
+
+## Recurring failure modes - do not reintroduce
+
+These failures already happened in this repo; the guards below exist because of them.
+
+- Excluded folders: izbor/ and .izbor/ are intentionally NOT in .gitignore, so
+  git-based ignores do not protect them. Never run whole-tree writers
+  (for example prettier --write .) in this workspace. Tool ignores protect them
+  instead: .prettierignore, the ESLint ignore list, Ruff extend-exclude and the
+  mypy exclude regex, scripts/lint-guards.ps1 directory skipping, and the
+  search script result filter. Keep a new tool's config in sync with this list.
+- Shell quoting: never put pwsh code with $ variables inline in npm scripts or
+  shell strings - POSIX shells expand $ before pwsh runs (this broke CI lint).
+  Put logic in .ps1 files and invoke them with -File. After running a native
+  executable, capture $LASTEXITCODE immediately, before piping through cmdlets
+  (pipelines clear it; this caused a false Everything IPC error).
+- Empty scaffold: a linter run against zero files can error (ESLint: all files
+  ignored). New lint entry points must guard on file presence, like
+  scripts/lint-guards.ps1 -Check js|ts|py.
+- Line endings: .gitattributes forces eol=lf for all text files. Do not loosen
+  it - CRLF checkouts on Windows break the Prettier format check.
+- CI-only assumptions: action existence, CodeQL expression syntax, and CodeQL
+  empty-extraction failures only surface on GitHub. Actions are pinned to a
+  commit SHA with a version comment. After any workflow change, push and poll
+  gh run until lint, CodeQL and Pages conclusions are success; inspect failures
+  with gh run view <id> --log-failed before declaring done.
+- Destructive GitHub operations: branch protection on main disables force
+  pushes and deletions. Deleting/recreating a repo additionally needs the
+  delete_repo token scope (gh auth refresh -h github.com -s delete_repo);
+  pushing workflow changes needs the workflow scope.
+- Verification environment: do not trust results from this workspace when
+  node_modules was deleted (npx then fetches other versions and fails
+  misleadingly) or when untracked izbor/ folders pollute whole-tree scans.
+  Verify in a fresh clone of the pushed commit under Temp: npm install there,
+  run lint under both pwsh and bash, run scripts/test-search.ps1, then confirm
+  the GitHub runs.
