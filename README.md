@@ -2,6 +2,10 @@
 
 Moja spletna stran.
 
+## Setup
+
+Install dependencies: npm ci --ignore-audit --no-fund
+
 ## Shell
 
 Always use the latest installed PowerShell version (pwsh) for shell commands.
@@ -31,3 +35,4 @@ pwsh -File scripts/search-everything.ps1 <query terms> [-Path <scope>] [-MaxResu
 Requires Everything 1.5 running in the same Windows session, with es.exe on PATH.
 Smoke tests without a running Everything instance: pwsh -File scripts/test-search.ps1
 This repository serves as a GitHub Pages site built from the root of main.
+Development failure modes and verification checklist: docs/runbook.md.

@@ -23,6 +23,10 @@ if ($joined -like '*get-everything-version*') {
     Write-Output '1.5.0.1424'
     exit 0
 }
+if ($joined -like '*get-result-count*') {
+    Write-Output '2'
+    exit 0
+}
 if ($joined -like '*emptycase*') {
     exit 0
 }
@@ -32,6 +36,7 @@ if ($joined -like '*-json*') {
 }
 Write-Output '__INSIDE_PLAIN__'
 Write-Output 'C:\repo\outside.txt'
+Write-Output '\\wsl.localhost\Ubuntu\home\user\outside-wsl.txt'
 exit 0
 '@
 $fakeContent = $fakeTemplate.Replace('__INSIDE_PLAIN__', $insidePath).Replace('__INSIDE_JSON__', $insideJson)
@@ -78,6 +83,17 @@ try {
     $emptyText = ($empty.Output -join [Environment]::NewLine).Trim()
     if ($empty.Code -ne 0) { $failures.Add('empty: expected exit 0') }
     if ($emptyText -ne '[]') { $failures.Add('empty: expected [] for zero results in Json mode') }
+
+    $count = Invoke-SearchSmoke -Arguments @('-CountOnly', 'needle')
+    $countText = ($count.Output -join [Environment]::NewLine).Trim()
+    if ($count.Code -ne 0) { $failures.Add('count: expected exit 0') }
+    if ($countText -ne '2') { $failures.Add('count: expected 2') }
+
+    $wsl = Invoke-SearchSmoke -Arguments @('-ExcludeWslPaths', 'needle')
+    $wslText = $wsl.Output -join [Environment]::NewLine
+    if ($wsl.Code -ne 0) { $failures.Add('wsl: expected exit 0') }
+    if ($wslText -notlike '*outside.txt*') { $failures.Add('wsl: outside result missing') }
+    if ($wslText -like '*\\wsl.localhost*') { $failures.Add('wsl: WSL result not filtered') }
 }
 finally {
     Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue

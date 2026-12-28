@@ -12,7 +12,7 @@
     "lint:js": "pwsh -NoProfile -File scripts/lint-guards.ps1 -Check js",
     "lint:ts": "pwsh -NoProfile -File scripts/lint-guards.ps1 -Check ts",
     "lint:py": "python -m ruff check . --exclude node_modules && pwsh -NoProfile -File scripts/lint-guards.ps1 -Check py",
-    "lint:ps": "pwsh -Command \"Invoke-ScriptAnalyzer -Path scripts -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 -Severity Error\"",
+    "lint:ps": "pwsh -NoProfile -File scripts/lint-guards.ps1 -Check ps",
     "lint:format": "prettier --check ."
   },
   "lint-staged": {

@@ -33,7 +33,7 @@ jobs:
           cache-dependency-path: '**/pyproject.toml'
 
       - name: Install Node dependencies
-        run: npm ci
+        run: npm ci --ignore-audit --no-fund
 
       - name: Install Python linters
         run: |

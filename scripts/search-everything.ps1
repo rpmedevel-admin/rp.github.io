@@ -20,6 +20,9 @@
 # - Capture $LASTEXITCODE immediately after a native executable: piping its
 #   output through cmdlets (for example Select-Object) clears $LASTEXITCODE.
 # - Newly created files may lag Everything indexing; retry the search once.
+# - -CountOnly prints the server-side result count (before local izbor/WSL
+#   filtering); use it to size a search before fetching paths. -FilesOnly
+#   restricts results to files. -ExcludeWslPaths drops \\wsl.localhost\ results.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -35,7 +38,13 @@ param(
     [switch]$Json,
 
     # Optional explicit path to es.exe (or a test double); defaults to es.exe on PATH.
-    [string]$EsPath
+    [string]$EsPath,
+
+    [switch]$CountOnly,
+
+    [switch]$FilesOnly,
+
+    [switch]$ExcludeWslPaths
 )
 
 $ErrorActionPreference = 'Stop'
@@ -54,6 +63,9 @@ function Test-ExcludedPath {
 
     if ([string]::IsNullOrWhiteSpace($Candidate)) {
         return $false
+    }
+    if ($ExcludeWslPaths -and $Candidate.StartsWith('\\wsl.localhost\', [StringComparison]::OrdinalIgnoreCase)) {
+        return $true
     }
     foreach ($prefix in $script:ExcludedPrefixes) {
         if ($Candidate.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
@@ -98,18 +110,33 @@ if (([string]$everythingVersion).Trim() -notlike '1.5.*') {
 }
 
 $esArgs = [System.Collections.Generic.List[string]]::new()
-if ($Json) {
-    $esArgs.Add('-json')
+if ($CountOnly) {
+    $esArgs.Add('-get-result-count')
+    if ($FilesOnly) {
+        $esArgs.Add('/a-d')
+    }
+    if ($Path) {
+        $esArgs.Add('-path')
+        $esArgs.Add($Path)
+    }
 }
-$esArgs.Add('-viewport-count')
-$esArgs.Add([string]$MaxResults)
-if ($Path) {
-    $esArgs.Add('-path')
-    $esArgs.Add($Path)
-}
-if ($Sort) {
-    $esArgs.Add('-sort')
-    $esArgs.Add($Sort)
+else {
+    if ($Json) {
+        $esArgs.Add('-json')
+    }
+    $esArgs.Add('-viewport-count')
+    $esArgs.Add([string]$MaxResults)
+    if ($FilesOnly) {
+        $esArgs.Add('/a-d')
+    }
+    if ($Path) {
+        $esArgs.Add('-path')
+        $esArgs.Add($Path)
+    }
+    if ($Sort) {
+        $esArgs.Add('-sort')
+        $esArgs.Add($Sort)
+    }
 }
 $esArgs.Add('--')
 foreach ($term in $Query) {
@@ -150,7 +177,10 @@ switch ($code) {
     }
 }
 
-if ($Json) {
+if ($CountOnly) {
+    Write-Output (($output -join [Environment]::NewLine).Trim())
+}
+elseif ($Json) {
     $text = ($output -join [Environment]::NewLine).Trim()
     $items = @()
     if (-not [string]::IsNullOrWhiteSpace($text)) {
