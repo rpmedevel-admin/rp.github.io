@@ -1,0 +1,28 @@
+# Normalize line endings across platforms
+* text=auto
+
+*.md text
+*.json text
+*.yml text
+*.yaml text
+*.ps1 text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+*.psd1 text eol=lf
+*.gitignore text
+*.gitattributes text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.exe binary
+*.dll binary
+*.pdf binary
